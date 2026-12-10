@@ -33,5 +33,26 @@ services:
       db:
         condition: service_healthy
 
+  selenium:
+    image: selenium/standalone-chrome:latest
+    container_name: selenium-browser
+    shm_size: 2gb
+    depends_on:
+      - web
+
+  tests:
+    build:
+      context: ./selenium-tests
+      dockerfile: Dockerfile
+    container_name: selenium-tests
+    environment:
+      BASE_URL: http://web:5000
+      SELENIUM_URL: http://selenium:4444
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      - web
+      - selenium
+
 volumes:
   mysql_data:
